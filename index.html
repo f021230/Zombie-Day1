@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111713">
+<title>丧尸来临：DAY 1</title>
+<style>
+:root{--bg:#101512;--panel:#1a241e;--line:#35463a;--text:#e6eadf;--muted:#9aa99b;--red:#b94b43;--gold:#c8a76a;--green:#83a88a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#29372d 0,#101512 55%);color:var(--text);font:15px/1.65 system-ui,-apple-system,"Microsoft YaHei",sans-serif;min-height:100vh}
+main{max-width:780px;margin:auto;padding:18px 15px 40px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:5px 0 14px;margin-bottom:16px}
+.brand{font-weight:800;letter-spacing:2px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:3px}
+.pill{border:1px solid var(--line);padding:4px 9px;border-radius:99px;color:var(--gold);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0}
+.stat{background:#172019;border:1px solid var(--line);border-radius:10px;padding:8px 9px}.stat span{display:block;color:var(--muted);font-size:11px}.stat b{font-size:17px}
+.meter{height:5px;background:#354139;border-radius:5px;overflow:hidden;margin-top:5px}.meter i{display:block;height:100%;background:var(--green);width:100%;transition:width .3s}
+.scene{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:linear-gradient(145deg,#202c24,#151c18);box-shadow:0 14px 40px #0005}
+.scenehead{padding:18px 18px 12px;border-bottom:1px solid #344238;background:linear-gradient(90deg,#28372d,#1b251e)}
+.kicker{font-size:11px;letter-spacing:2px;color:var(--gold)}h1{font-size:23px;margin:5px 0 0}
+.story{padding:18px;min-height:185px}.story p{margin:0 0 12px}.story p:last-child{margin-bottom:0}
+.choices{display:grid;gap:9px;padding:0 18px 18px}
+button{font:inherit;cursor:pointer}.choice{width:100%;text-align:left;background:#253329;color:var(--text);border:1px solid #526452;border-radius:10px;padding:12px 14px;transition:.15s}
+.choice:active{transform:scale(.99);background:#344a38}.choice em{color:var(--gold);font-style:normal;font-size:11px;display:block}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.utility{background:#172019;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12px}
+.log{margin-top:15px;border:1px solid var(--line);border-radius:10px;padding:12px;background:#131b16}.log h3{font-size:12px;color:var(--gold);margin:0 0 6px}.log p{font-size:12px;color:var(--muted);margin:4px 0}
+.footer{text-align:center;color:#647267;font-size:11px;margin-top:22px}
+.overlay{position:fixed;inset:0;background:#080c0aee;display:grid;place-items:center;padding:20px;z-index:5}
+.intro{max-width:560px;width:100%;border:1px solid #526452;border-radius:16px;background:linear-gradient(145deg,#26362b,#121914);padding:25px}
+.intro h1{font-size:30px;letter-spacing:3px}.intro p{color:#c1cbbf}.start{background:#a9473e;color:white;border:0;border-radius:9px;padding:12px 20px;font-weight:700;margin-top:10px}
+@media(max-width:430px){.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:20px}.story{min-height:210px}}
+</style>
+</head>
+<body>
+<div class="overlay" id="intro">
+ <div class="intro">
+  <div class="kicker">SURVIVAL HORROR · INTERACTIVE STORY</div>
+  <h1>丧尸来临：DAY 1</h1>
+  <p>早上 08:17，城市的广播突然中断。窗外传来尖叫，手机信号时断时续。</p>
+  <p>你醒来时，世界已经变了。记住：每一次选择都会消耗时间，也可能改变你活下去的机会。</p>
+  <button class="start" onclick="startGame()">开始第一天</button>
+ </div>
+</div>
+<main>
+ <header class="top"><div class="brand">丧尸来临 <small>DAY 1 · THE FIRST 24 HOURS</small></div><span class="pill" id="clock">08:17 AM</span></header>
+ <section class="stats" id="stats"></section>
+ <section class="scene">
+  <div class="scenehead"><div class="kicker" id="place">序章 · 城市边缘</div><h1 id="title">异常警报</h1></div>
+  <div class="story" id="story"></div><div class="choices" id="choices"></div>
+ </section>
+ <div class="controls">
+  <button class="utility" onclick="saveGame()">保存进度</button>
+  <button class="utility" onclick="loadGame()">读取进度</button>
+  <button class="utility" onclick="toggleSound()" id="soundBtn">开启环境音</button>
+  <button class="utility" onclick="restart()">重新开始</button>
+ </div>
+ <section class="log"><h3>生存记录</h3><div id="logs"><p>暂无记录。</p></div></section>
+ <div class="footer">你的选择将决定 DAY 1 的结局 · 建议佩戴耳机体验</div>
+</main>
+<script>
+const initial={time:497,hp:100,sanity:100,infect:0,hunger:8,water:8,scene:"home",flags:{},ending:false};
+let S={...initial,flags:{}},history=[],sound=false,ctx=null,osc=null;
+const scenes={
+home:{place:"序章 · 公寓",title:"异常警报",text:["手机在床头疯狂震动。紧急通知只显示了半句话：<b>“请所有市民立即留在室内，避免接触……”</b>","楼下传来汽车碰撞声。紧接着，是一声不像人类的嘶吼。你必须决定下一步。"],choices:[
+["拉开窗帘，观察街道","observe", "了解外部情况 · 约 2 分钟"],
+["打开电视，查看新闻","tv","获取官方信息 · 约 4 分钟"],
+["立刻收拾背包","bag","准备基础物资 · 约 6 分钟"]]},
+observe:{place:"序章 · 公寓窗边",title:"街道失控",text:["你小心地拨开窗帘。街道上，一辆公交车撞上路灯。一个穿着睡衣的男人扑在车窗上，身后的人群四散奔逃。","远处的警笛声越来越密集。你注意到楼下便利店的卷帘门还没有完全关闭。"],choices:[["记下便利店的位置","store","记住一个可能的补给点 · 约 1 分钟"],["离开窗边，检查门锁","door","确保住所安全 · 约 2 分钟"]]},
+tv:{place:"序章 · 公寓客厅",title:"中断的新闻",text:["电视画面闪烁。主持人努力维持镇定，重复着“不要靠近出现攻击行为的人”。画面突然切换成测试信号。","你听见楼道里有人奔跑，随后是重物撞击防盗门的声音。"],choices:[["检查猫眼","door","确认门外情况 · 约 1 分钟"],["拔掉电视电源，准备物资","bag","停止噪音并整理背包 · 约 5 分钟"]]},
+bag:{place:"公寓 · 卧室",title:"仓促准备",text:["你抓起背包，把饮用水、手电筒和几包压缩饼干塞进去。手机电量只剩 38%。","你还需要决定是否带上厨房里的工具。背包空间有限，时间也在流逝。"],choices:[["带上水果刀","knife","获得简易防身工具 · 约 2 分钟"],["带上急救包","medkit","获得医疗用品 · 约 2 分钟"]]},
+door:{place:"公寓 · 入户门",title:"门外的声音",text:["猫眼外的楼道灯忽明忽暗。一个邻居背靠着墙，手掌按在腹部，血从指缝间渗出来。","他抬起头，似乎发现了你家的猫眼。"],choices:[["隔门询问情况","neighbor","尝试沟通 · 约 2 分钟"],["不出声，退回屋内","safe","避免暴露位置 · 约 1 分钟"]]},
+store:{place:"街区 · 便利店外",title:"最后的补给点",text:["你来到楼下时，便利店的玻璃门已经裂开。货架倒了一半，收银台后传来细微的敲击声。","街道尽头有东西正在缓慢移动。你没有太多时间。"],choices:[["快速进入便利店搜寻","loot","搜寻补给 · 约 5 分钟"],["绕到后门观察","back","寻找更安全的入口 · 约 3 分钟"]]},
+neighbor:{place:"公寓 · 入户门",title:"求救",text:["门外的人低声说自己被咬了，但还没有发烧。他请求你开门，让他进来躲一会儿。","你无法确认他说的是不是真的。门把手轻轻转动了一下。"],choices:[["拒绝开门，告诉他去医院","hospital","保持距离 · 约 2 分钟"],["打开门查看伤口","help","冒险帮助陌生人 · 约 3 分钟"]]},
+safe:{place:"公寓 · 客厅",title:"短暂安全",text:["你把桌子抵在门后，关掉所有灯。楼道里的脚步声停留了一会儿，终于渐渐远去。","手机收到一条断断续续的信息：附近医院急诊部仍在接收伤员。"],choices:[["前往医院","hospital","寻找更多消息与医疗资源 · 约 12 分钟"],["去便利店搜寻物资","store","补充生存物资 · 约 8 分钟"]]},
+knife:{place:"公寓 · 卧室",title:"简易防身",text:["你把水果刀塞进背包侧袋。它无法让你变得安全，但至少能让你不再完全无助。","窗外传来玻璃碎裂的声音。你必须离开这里，或者找到更稳妥的藏身处。"],choices:[["前往医院","hospital","寻找救援 · 约 12 分钟"],["前往便利店","store","寻找补给 · 约 8 分钟"]]},
+medkit:{place:"公寓 · 卧室",title:"急救准备",text:["你带上了家用急救包。纱布、消毒液和止痛药被匆忙塞进背包。","如果有人受伤，这些东西也许能派上用场。"],choices:[["前往医院","hospital","寻找救援 · 约 12 分钟"],["前往便利店","store","寻找补给 · 约 8 分钟"]]},
+hospital:{place:"街区 · 医院方向",title:"求救信号",text:["医院方向升起一股黑烟。急救通道外挤满了车辆，警戒线被扯断。扩音器里反复播放着撤离指令。","你看见一个穿着护士服的人站在入口旁，正朝你挥手。"],choices:[["靠近护士，询问情况","nurse","接触医院人员 · 约 3 分钟"],["从侧门绕进医院","side","避开拥挤入口 · 约 5 分钟"]]},
+help:{place:"公寓 · 门口",title:"错误的善意？",text:["你刚打开门，邻居便猛地向前扑来。你踉跄着撞上墙，手臂被划开一道口子。","他跌倒在地，喉咙里发出低沉的声音。你必须马上离开。"],choices:[["冲下楼，逃向街道","store","摆脱危险 · 约 4 分钟"]]},
+loot:{place:"便利店 · 内部",title:"混乱的货架",text:["你迅速拿走两瓶水和几包食物。收银台后突然传来撞击声，一个满脸血污的店员从阴影里爬了出来。","你屏住呼吸。出口就在身后。"],choices:[["扔出罐头引开它","hospital","制造声响转移注意 · 约 2 分钟"],["冲向出口","escape","立刻撤离 · 约 1 分钟"]]},
+back:{place:"便利店 · 后巷",title:"后门",text:["后门没有上锁。你从门缝看见店内有一个人影，但没有听到脚步声。","巷子另一头通向医院方向。"],choices:[["进入店内","loot","搜寻物资 · 约 3 分钟"],["沿巷子前往医院","hospital","避开主街 · 约 8 分钟"]]},
+nurse:{place:"医院 · 急诊入口",title:"实习护士",text:["“别站在这里！”护士压低声音，“里面已经控制不住了。配电室还有人，但电梯停了。”","她的袖口沾着血，眼神却异常镇定。她递给你一张员工通行卡。"],choices:[["接过通行卡，进入侧廊","ward","进入医院内部 · 约 4 分钟"],["询问她身上的血迹","question","确认她是否受伤 · 约 2 分钟"]]},
+side:{place:"医院 · 侧门",title:"封锁区",text:["侧门虚掩着。大厅里散落着病历和担架，远处传来金属拖行的声音。","墙上的指示牌指向住院部和配电室。"],choices:[["前往住院部","ward","寻找幸存者 · 约 5 分钟"],["寻找配电室","power","恢复部分供电 · 约 7 分钟"]]},
+question:{place:"医院 · 急诊入口",title:"不自然的镇定",text:["护士低头看了一眼袖口，说那不是她的血。她的手指却在不受控制地颤抖。","她再次催促你进入医院。你意识到，这里没有任何人值得轻易信任。"],choices:[["跟随她进入侧廊","ward","继续前进 · 约 4 分钟"],["独自寻找配电室","power","保持距离 · 约 7 分钟"]]},
+ward:{place:"医院 · 住院部",title:"走廊尽头",text:["住院部的应急灯闪烁着。病房门大多敞开，地面上有一道长长的拖痕。","一间病房里传来小女孩的哭声。走廊另一端则传来沉重的撞门声。"],choices:[["进入病房救小女孩","child","尝试救助幸存者 · 约 4 分钟"],["绕开病房，寻找配电室","power","优先寻找电源 · 约 6 分钟"]]},
+child:{place:"医院 · 病房",title:"躲在床下的孩子",text:["小女孩缩在病床下面，紧紧抱着一只兔子玩偶。她的腿被碎玻璃划伤，但意识清醒。","“护士姐姐说会回来接我……”她望着你，努力不让自己哭出声。"],choices:[["为她包扎，带她一起走","power","消耗时间救助孩子 · 约 5 分钟"],["告诉她躲好，先去找援助","power","留下位置标记 · 约 2 分钟"]]},
+power:{place:"医院 · 配电室",title:"黑暗中的电流",text:["配电室门口有烧焦的气味。你找到备用电源开关，指示灯在黑暗里微弱闪烁。","门外突然响起一阵急促的抓挠声。你只有一次机会。"],choices:[["启动备用电源","roof","恢复部分照明 · 约 3 分钟"],["立刻离开配电室","roof","避免被困 · 约 1 分钟"]]},
+escape:{place:"街区 · 便利店外",title:"撤离",text:["你冲出便利店，身后的撞击声越来越近。街道已经不再安全。远处医院楼顶亮起了红色信号灯。"],choices:[["前往医院寻找避难点","hospital","向信号灯移动 · 约 8 分钟"],["返回公寓暂避","end","结束本次探索 · 约 6 分钟"]]},
+roof:{place:"医院 · 楼梯间",title:"通往天台",text:["备用电源让楼梯间的灯重新亮起。你沿着楼梯向上，听见楼下传来成片的撞击声。","天台门上挂着一把锁。广播喇叭里传来断断续续的求救信息。"],choices:[["前往天台，寻找信号","end","尝试联系外界 · 约 5 分钟"],["返回住院部寻找幸存者","ward","回到危险区域 · 约 4 分钟"]]},
+end:{place:"DAY 1 · 暂时落幕",title:"第一天还没有结束",text:["夜色正在降临。你暂时找到了一处可以喘息的地方，但城市里仍不断传来警报与尖叫。","你活过了这段时间。真正的考验，才刚刚开始。"],choices:[["继续留在这里","end2","查看当前生存状态 · 不推进时间"]]},
+end2:{place:"DAY 1 · 生存记录",title:"你活下来了",text:["这不是终点。你的每一次选择都会成为之后故事的一部分。当前版本是可运行的第一阶段原型，后续可以继续扩展医院完整剧情、角色线、背包物品和多结局。"],choices:[["重新体验","restart","从头开始"]]}
+};
+function startGame(){document.getElementById('intro').style.display='none';render()}
+function render(){document.getElementById('clock').textContent=clock();let stats=[["生命值",S.hp,"hp"],["理智",S.sanity,"sanity"],["感染",S.infect,"infect"],["饥饿 / 口渴",Math.max(S.hunger,S.water),"needs"]];document.getElementById('stats').innerHTML=stats.map(([n,v,k])=>`<div class="stat"><span>${n}</span><b>${k==='needs'?S.hunger+' / '+S.water:v+(k==='infect'?'%':'')}</b><div class="meter"><i style="width:${Math.max(0,Math.min(100,k==='needs'?100-v:v))}%;background:${k==='infect'?'#b94b43':k==='hp'?'#83a88a':'#c8a76a'}"></i></div></div>`).join('');
+let sc=scenes[S.scene]||scenes.home;document.getElementById('place').textContent=sc.place;document.getElementById('title').textContent=sc.title;document.getElementById('story').innerHTML=sc.text.map(x=>`<p>${x}</p>`).join('');document.getElementById('choices').innerHTML=sc.choices.map((c,i)=>`<button class="choice" onclick="choose('${c[1]}')">${i+1}. ${c[0]}<em>${c[2]}</em></button>`).join('');document.getElementById('logs').innerHTML=(history.slice(-5).reverse().map(x=>`<p>· ${x}</p>`).join('')||'<p>暂无记录。</p>')}
+function clock(){let h=Math.floor(S.time/60)%24,m=S.time%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
+function choose(next){if(next==='restart'){restart();return}let old=S.scene;let cost=({observe:2,tv:4,bag:6,door:2,store:8,neighbor:2,safe:1,knife:2,medkit:2,hospital:12,help:3,loot:5,back:3,nurse:3,side:5,question:2,ward:5,child:4,power:7,escape:1,roof:5,end:6,end2:0})[next]??3;
+if(next==='hospital'&&old==='neighbor')cost=2;if(next==='power'&&old==='child')cost=5;
+S.time+=cost;S.hunger=Math.min(100,S.hunger+Math.ceil(cost/5));S.water=Math.min(100,S.water+Math.ceil(cost/6));S.sanity=Math.max(0,S.sanity-(next==='help'?12:next==='loot'?5:1));
+if(next==='help'){S.hp-=18;S.infect=Math.min(100,S.infect+8)}
+if(next==='child'){S.flags.child=true;S.sanity=Math.min(100,S.sanity+5)}
+if(next==='knife')S.flags.knife=true;if(next==='medkit')S.flags.medkit=true;
+if(next==='loot'){S.flags.food=true;S.hunger=Math.max(0,S.hunger-12);S.water=Math.max(0,S.water-10)}
+if(next==='power')S.flags.power=true;
+if(S.hunger>75)S.hp=Math.max(0,S.hp-3);if(S.water>80)S.hp=Math.max(0,S.hp-5);
+history.push(`${clock()} · ${scenes[old].title} → ${scenes[next]?.title||next}`);
+if(S.hp<=0||S.infect>=100){S.scene='end2';scenes.end2.title='你倒下了';scenes.end2.text=['你的身体已经无法继续支撑。城市的声音逐渐远去，第一天的生存就此结束。','每一次选择都留下了代价。重新开始，也许你会做出不同的决定。']}
+else S.scene=next;render()}
+function saveGame(){localStorage.setItem('zday1-save',JSON.stringify({S,history}));alert('进度已保存在这台设备上。')}
+function loadGame(){let x=localStorage.getItem('zday1-save');if(!x){alert('没有找到存档。');return}let d=JSON.parse(x);S=d.S;history=d.history||[];document.getElementById('intro').style.display='none';render()}
+function restart(){S={...initial,flags:{}};history=[];scenes.end2.title='你活下来了';scenes.end2.text=['这不是终点。你的每一次选择都会成为之后故事的一部分。当前版本是可运行的第一阶段原型，后续可以继续扩展医院完整剧情、角色线、背包物品和多结局。'];document.getElementById('intro').style.display='none';render()}
+function toggleSound(){sound=!sound;document.getElementById('soundBtn').textContent=sound?'关闭环境音':'开启环境音';if(sound){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();osc=ctx.createOscillator();let gain=ctx.createGain();osc.type='sine';osc.frequency.value=48;gain.gain.value=.018;osc.connect(gain);gain.connect(ctx.destination);osc.start()}catch(e){sound=false}}else if(osc){osc.stop();osc=null}}
+render();
+</script>
+</body>
+</html>
