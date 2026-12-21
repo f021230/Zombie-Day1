@@ -1,0 +1,4 @@
+# Netlify 静态站点配置：本游戏为纯前端单页应用，无需构建命令。
+[build]
+  publish = "."
+  command = ""
