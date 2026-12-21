@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101612">
+<title>丧尸来临：DAY 1</title>
+<style>
+:root{--bg:#101612;--panel:#1a241e;--line:#3b4b3e;--text:#e8e9df;--muted:#a4afa2;--red:#a94a42;--gold:#c5a56b;--green:#8aa58b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#314033 0,#101612 56%);color:var(--text);font:15px/1.7 system-ui,-apple-system,"Microsoft YaHei",sans-serif;min-height:100vh}
+main{max-width:780px;margin:auto;padding:16px 14px 38px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:5px 0 13px;margin-bottom:13px}.brand{font-weight:850;letter-spacing:2px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:3px}.pill{border:1px solid var(--line);padding:4px 9px;border-radius:99px;color:var(--gold);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}.stat{background:#172019;border:1px solid var(--line);border-radius:10px;padding:8px}.stat span{display:block;color:var(--muted);font-size:11px}.stat b{font-size:17px}.meter{height:4px;background:#354139;border-radius:5px;overflow:hidden;margin-top:5px}.meter i{display:block;height:100%;transition:width .25s}
+.scene{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:linear-gradient(145deg,#202c24,#151c18);box-shadow:0 14px 40px #0005}.scenehead{padding:16px 17px 12px;border-bottom:1px solid #344238;background:linear-gradient(90deg,#29392d,#1b251e)}.kicker{font-size:10px;letter-spacing:2px;color:var(--gold)}h1{font-size:22px;margin:4px 0 0}.story{padding:17px;min-height:150px}.story p{margin:0 0 12px}.choices{display:grid;gap:8px;padding:0 17px 17px}.choice{width:100%;text-align:left;background:#253329;color:var(--text);border:1px solid #526452;border-radius:10px;padding:11px 13px}.choice:active{background:#344a38}.choice em{color:var(--gold);font-style:normal;font-size:11px;display:block}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.utility{background:#172019;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px}.log{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:11px;background:#131b16}.log h3{font-size:12px;color:var(--gold);margin:0 0 6px}.log p{font-size:12px;color:var(--muted);margin:3px 0}.footer{text-align:center;color:#647267;font-size:11px;margin-top:20px}
+.overlay{position:fixed;inset:0;background:#080c0aee;display:grid;place-items:center;padding:16px;z-index:5;overflow:auto}.intro{max-width:620px;width:100%;border:1px solid #526452;border-radius:16px;background:linear-gradient(145deg,#26362b,#121914);padding:22px;max-height:94vh;overflow:auto}.intro h1{font-size:29px;letter-spacing:2px}.intro p{color:#c1cbbf}.rolegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.role{border:1px solid #536451;background:#1a261e;color:var(--text);border-radius:12px;padding:13px;text-align:left}.role.selected{border:2px solid var(--gold);background:#303a2b}.role .avatar{font-size:30px}.role strong{display:block;font-size:17px}.role small{color:#b6c1b3}.start{background:#a9473e;color:white;border:0;border-radius:9px;padding:12px 20px;font-weight:750;width:100%}.soundstate{color:var(--gold);font-size:11px;margin-top:6px}
+@media(max-width:430px){.stats{grid-template-columns:repeat(2,1fr)}.rolegrid{grid-template-columns:1fr}h1{font-size:20px}.story{min-height:175px}}
+</style>
+</head>
+<body>
+<div class="overlay" id="intro">
+ <div class="intro">
+  <div class="kicker">SURVIVAL HORROR · DAY ONE</div>
+  <h1>丧尸来临：DAY 1</h1>
+  <p>同一场灾难，不同的人生。选择一名角色，经历属于他的第一天。两条故事线拥有不同地点、资源、人物与抉择。</p>
+  <div class="kicker">选择你的生存视角 / SELECT CHARACTER</div>
+  <div class="rolegrid">
+   <button class="role selected" id="role-doctor" onclick="selectRole('doctor')"><div class="avatar">🩺</div><strong>林医生</strong><small>医院 · 08:30<br>职业：急诊医生<br>优势：医疗知识、医院内部信息<br>主题：责任与抉择</small></button>
+   <button class="role" id="role-store" onclick="selectRole('store')"><div class="avatar">🏪</div><strong>苏念</strong><small>星光便利店 · 09:03<br>职业：便利店店员<br>优势：熟悉店铺、物资管理<br>主题：信任与取舍</small></button>
+  </div>
+  <p id="role-desc">你是林医生。医院的夜班还未结束，第一声尖叫从急诊大厅传来。</p>
+  <button class="start" onclick="startGame()">进入 DAY 1</button>
+  <div class="soundstate">提示：进入游戏后，可点击“环境音”开启氛围音效。手机请适当调高媒体音量。</div>
+ </div>
+</div>
+<main>
+ <header class="top"><div class="brand">丧尸来临 <small>DAY 1 · THE FIRST 24 HOURS</small></div><span class="pill" id="clock">08:30</span></header>
+ <section class="stats" id="stats"></section>
+ <section class="scene"><div class="scenehead"><div class="kicker" id="place">医院 · 急诊大厅</div><h1 id="title">第一声尖叫</h1></div><div class="story" id="story"></div><div class="choices" id="choices"></div></section>
+ <div class="controls">
+  <button class="utility" onclick="saveGame()">保存进度</button><button class="utility" onclick="loadGame()">读取进度</button><button class="utility" onclick="toggleSound()" id="soundBtn">♫ 开启环境音</button><button class="utility" onclick="showRoles()">切换角色</button><button class="utility" onclick="restart()">重新开始</button>
+ </div>
+ <section class="log"><h3>生存记录</h3><div id="logs"><p>故事尚未开始。</p></div></section>
+ <div class="footer">你的选择会影响时间、状态与人物命运 · DAY 1</div>
+</main>
+<script>
+const initial={role:"doctor",time:510,hp:100,sanity:100,infect:0,hunger:5,water:5,scene:"d_start",flags:{},ending:false};
+let S={...initial,flags:{}},history=[],selectedRole="doctor";
+const stories={
+doctor:{
+d_start:{place:"医院 · 急诊大厅",title:"第一声尖叫",text:["08:30。你刚结束一轮急诊值班，护士站的电话突然响起。还没等你接听，大厅里传来一声凄厉的尖叫。","一个浑身是血的患者撞开急诊门，身后的保安大喊着让所有人后退。你注意到分诊台旁还有一名受惊的小女孩。"],choices:[["先把小女孩带离大厅","d_girl","保护眼前的患者 · 约 2 分钟"],["查看倒地患者的情况","d_patient","判断感染者状态 · 约 3 分钟"],["通知保安封锁急诊入口","d_guard","控制现场 · 约 2 分钟"]]},
+d_girl:{place:"医院 · 分诊台",title:"躲在椅子后的小女孩",text:["小女孩只有七八岁，手里攥着一只兔子玩偶。她的母亲不知去向，哭得几乎说不出话。","你把她带到分诊台后方。走廊深处传来撞击声，留给你的时间不多。"],choices:[["安抚她并寻找家属信息","d_nurse","建立信任 · 约 3 分钟"],["暂时把她安置在诊室","d_ward","先确保她安全 · 约 2 分钟"]]},
+d_patient:{place:"医院 · 急诊大厅",title:"不该有的反应",text:["患者的脉搏异常微弱，皮肤冰冷。你刚靠近，他突然张开嘴，发出含混的嘶吼。","你迅速后退。急诊大厅已经不再是安全区域。"],choices:[["退到护士站并呼叫保安","d_guard","避免近距离接触 · 约 1 分钟"],["利用推床挡住患者","d_corridor","争取撤离时间 · 约 2 分钟"]]},
+d_guard:{place:"医院 · 急诊入口",title:"保安的警告",text:["保安老周用力拉下半扇隔离门：“林医生，别让他们进来！里面还有病人！”","他告诉你，住院部有几名患者尚未转移，药房和配电室也可能还有人。"],choices:[["去药房取急救物资","d_pharmacy","准备医疗用品 · 约 5 分钟"],["前往住院部寻找幸存者","d_ward","确认患者情况 · 约 4 分钟"],["协助保安加固入口","d_secure","稳住急诊区域 · 约 3 分钟"]]},
+d_nurse:{place:"医院 · 护士站",title:"实习护士",text:["实习护士小周匆忙赶来，递给你一张住院部门禁卡。她说自己刚刚处理过一名咬伤患者。","她的袖口沾着血，却坚持说那不是自己的。她的手指微微发抖。"],choices:[["接过门禁卡，前往住院部","d_ward","继续寻找幸存者 · 约 4 分钟"],["询问咬伤患者的去向","d_patient2","确认风险 · 约 2 分钟"]]},
+d_ward:{place:"医院 · 住院部",title:"没有回应的病房",text:["走廊的应急灯忽明忽暗。几扇病房门敞开着，地面上留有凌乱的拖痕。","一间病房里传来小女孩的哭声，另一端则响起沉重的撞门声。"],choices:[["进入病房救助孩子","d_rescue","救助幸存者 · 约 4 分钟"],["先去寻找配电室","d_power","恢复部分供电 · 约 6 分钟"]]},
+d_rescue:{place:"医院 · 病房",title:"床下的孩子",text:["孩子缩在病床下面，腿被碎玻璃划伤。你用随身纱布替她包扎，她紧紧抓住你的衣角。","“医生叔叔，我们能出去吗？”你没有立刻回答。"],choices:[["带她前往护士站","d_nurse","保护孩子 · 约 3 分钟"],["把她安置在安全病房后离开","d_power","留下安全标记 · 约 2 分钟"]]},
+d_pharmacy:{place:"医院 · 药房",title:"被翻乱的药架",text:["药房的玻璃门半开着。你快速取走纱布、消毒用品和止血材料。货架后传来轻微的刮擦声。","你知道这里不能久留。"],choices:[["带上物资前往 ICU","d_icu","继续寻找患者 · 约 4 分钟"],["返回急诊大厅","d_guard","回到入口区域 · 约 3 分钟"]]},
+d_secure:{place:"医院 · 急诊入口",title:"门后的撞击",text:["你和老周把推床抵在隔离门后。撞击声短暂减弱，但远处又传来玻璃碎裂的声音。","老周把一串钥匙交给你：“如果我没回来，去地下停车场找出口。”"],choices:[["前往配电室","d_power","检查备用电源 · 约 6 分钟"],["前往住院部","d_ward","寻找幸存者 · 约 4 分钟"]]},
+d_patient2:{place:"医院 · 护士站",title:"异常病例",text:["小周说患者被转移到了 ICU，但转运记录不完整。你意识到，医院内部的信息已经开始失控。","广播突然中断，整栋楼陷入短暂黑暗。"],choices:[["前往 ICU","d_icu","确认患者状况 · 约 5 分钟"],["寻找配电室","d_power","恢复供电 · 约 6 分钟"]]},
+d_power:{place:"医院 · 配电室",title:"备用电源",text:["配电室里弥漫着焦糊味。你找到备用电源控制柜，指示灯在黑暗中闪烁。","门外传来抓挠声。你必须尽快决定。"],choices:[["启动备用电源","d_broadcast","恢复部分照明 · 约 3 分钟"],["先离开配电室","d_icu","避免被困 · 约 1 分钟"]]},
+d_icu:{place:"医院 · ICU",title:"隔离病房",text:["ICU 的玻璃门上布满掌印。监护仪发出断续的警报，一名患者被束缚带固定在病床上。","你听见走廊里有人呼喊你的名字。"],choices:[["检查患者并寻找记录","d_broadcast","获取关键线索 · 约 4 分钟"],["从安全通道撤离","d_roof","前往高处 · 约 3 分钟"]]},
+d_broadcast:{place:"医院 · 广播室",title:"最后的广播",text:["你恢复了部分电力，广播室的设备重新亮起。外部救援频道仍有微弱信号。","楼下传来一阵沉重的撞击声。医院的防火门正在逐扇失守。"],choices:[["向外界发送求救信号","d_roof","尝试联系救援 · 约 3 分钟"],["广播引导幸存者撤离","d_roof","组织撤离 · 约 2 分钟"]]},
+d_roof:{place:"医院 · 天台",title:"天台上的风",text:["冷风卷过天台。城市上空升起数股黑烟，远处的警笛已经稀疏。你终于看见一束回应的灯光。","但通往地下停车场的楼梯里，传来缓慢而沉重的脚步声。"],choices:[["利用防火门制造障碍，前往停车场","d_end","尝试逃离医院 · 约 6 分钟"],["留在天台等待救援","d_wait","等待外界回应 · 约 5 分钟"]]},
+d_wait:{place:"医院 · 天台",title:"等待",text:["你守在天台入口旁，听着楼下的撞击声逐渐远去。远处的灯光再次闪烁，却没有靠近。","你暂时活了下来，但仍不知道这座城市还剩下多少幸存者。"],choices:[["结束本段记录","ending","查看生存记录 · 不推进时间"]]},
+d_end:{place:"医院 · 地下停车场",title:"逃离医院",text:["你用防火门和杂物拖慢了追来的感染者，终于抵达地下停车场。出口闸门半开，外面的天色已经暗了下来。","医院暂时被你甩在身后。你救下的人、留下的人，以及那些没能带走的秘密，都将影响接下来的故事。"],choices:[["结束 DAY 1 医院篇","ending","保存本章结果 · 不推进时间"]]}
+},
+store:{
+s_start:{place:"北城区 · 星光便利店",title:"早班的异常",text:["09:03。你是苏念，正在星光便利店整理货架。电视里的早间新闻突然中断，店外传来连续的汽车喇叭声。","玻璃门外，一个满身血污的男人跌跌撞撞地跑过。他身后还有人在追赶——或者说，在扑向他。"],choices:[["立刻锁上玻璃门","s_lock","保护店内人员 · 约 1 分钟"],["走到门边看清情况","s_look","确认外部危险 · 约 2 分钟"],["先检查仓库和后门","s_stock","确认退路与物资 · 约 3 分钟"]]},
+s_lock:{place:"星光便利店 · 营业区",title:"卷帘门后的求救",text:["你刚锁好玻璃门，一个女人就冲到门外，拼命拍打玻璃。她身后有几个人影摇摇晃晃地靠近。","店里还有王阿姨和一个正在躲在货架后的男孩小宇。所有人都在等你决定要不要开门。"],choices:[["打开门让女人进来","s_open","承担风险，救助陌生人 · 约 1 分钟"],["隔着玻璃询问她是否受伤","s_talk","先确认情况 · 约 2 分钟"],["不回应，拉下卷帘门","s_shutter","优先保护店内 · 约 2 分钟"]]},
+s_look:{place:"星光便利店 · 玻璃门",title:"门外的人",text:["你看见男人的手臂上有一道深深的伤口。他跌倒后，追赶他的人没有停下，而是扑向了他的身体。","王阿姨从收银台后探出头：“小念，别看了，快把门关上！”"],choices:[["锁门并安抚店内顾客","s_lock","控制局面 · 约 1 分钟"],["尝试联系警方","s_call","寻求外部信息 · 约 3 分钟"]]},
+s_stock:{place:"星光便利店 · 仓库",title:"熟悉的后门",text:["你检查了仓库：饮用水、罐头、饼干和基础药品都还在。后门通向一条狭窄的小巷。","你熟悉这里每一处货架，但外面的情况完全陌生。"],choices:[["把物资搬到营业区","s_stock2","整理可用资源 · 约 4 分钟"],["检查后门是否能撤离","s_alley","确认逃生路线 · 约 2 分钟"]]},
+s_open:{place:"星光便利店 · 入口",title:"你开了门",text:["女人踉跄着跌进店里。她没有明显咬伤，但手臂擦破了皮。你迅速关门，王阿姨却明显不满。","小宇躲在货架后问：“她会不会变成外面那些东西？”你必须安抚他们，也要继续观察女人。"],choices:[["让女人坐下，简单检查伤口","s_check","安抚并观察 · 约 3 分钟"],["让她留在门边，不许靠近其他人","s_separate","控制接触风险 · 约 2 分钟"]]},
+s_talk:{place:"星光便利店 · 玻璃门",title:"隔门交谈",text:["女人哭着说自己没有被咬，只是摔倒了。她身后的街道上已经出现了更多摇晃的人影。","她求你开门。王阿姨低声说：“门一开，所有人都可能出事。”"],choices:[["相信她，打开门","s_open","承担风险 · 约 1 分钟"],["拒绝开门，给她指路","s_shutter","守住店门 · 约 1 分钟"]]},
+s_shutter:{place:"星光便利店 · 营业区",title:"卷帘门落下",text:["卷帘门缓缓落下，外面的拍打声被隔绝了一些。王阿姨松了一口气，但小宇一直望着门缝。","店内暂时安全。你需要决定下一步是补充物资，还是寻找外界消息。"],choices:[["检查仓库物资","s_stock","整理生存资源 · 约 3 分钟"],["打开收音机听消息","s_radio","获取外界信息 · 约 2 分钟"]]},
+s_call:{place:"星光便利店 · 收银台",title:"无人接听",text:["电话拨出去后只有忙音。随后手机弹出一条本地警报：请市民留在室内，远离出现攻击行为的人。","王阿姨问你：“我们到底该怎么办？”"],choices:[["锁门，安排人员躲避","s_lock","保护店内 · 约 2 分钟"],["去仓库确认后门","s_alley","寻找撤离路线 · 约 3 分钟"]]},
+s_stock2:{place:"星光便利店 · 仓库",title:"有限的物资",text:["你把水和食物搬到柜台后方，清点出几份能立即分发的补给。王阿姨提醒你，店里的库存撑不了太久。","外面传来一声闷响，玻璃门似乎又被撞了一下。"],choices:[["给店内的人分发水和食物","s_share","提升信任，消耗物资 · 约 2 分钟"],["把物资留作之后使用","s_save","保留补给 · 约 1 分钟"]]},
+s_alley:{place:"星光便利店 · 后巷",title:"一条狭窄的退路",text:["后门可以打开，小巷里暂时没有人。远处能看见医院方向的黑烟。","你意识到便利店不是坚不可摧的避难所，但这里还有需要你照顾的人。"],choices:[["回店里和大家商量","s_shutter","继续守店 · 约 1 分钟"],["带一名同伴去巷口查看","s_alley2","探索附近街区 · 约 4 分钟"]]},
+s_check:{place:"星光便利店 · 休息区",title:"观察伤口",text:["女人的伤口只是擦伤。她告诉你自己叫刘敏，刚从公交站逃出来。她愿意帮忙整理物资。","王阿姨仍然不完全信任她，但小宇终于从货架后走了出来。"],choices:[["让她暂时留下","s_share","接纳新成员 · 约 2 分钟"],["请她在仓库单独休息","s_separate","保持谨慎 · 约 2 分钟"]]},
+s_separate:{place:"星光便利店 · 仓库",title:"隔离观察",text:["你让女人暂时待在仓库，提供水和纱布。她没有反抗，只是反复说自己不想死。","王阿姨认为你的做法太冒险，小宇却觉得你做得对。信任开始出现分歧。"],choices:[["继续留意她的状态","s_radio","获取更多消息 · 约 2 分钟"],["回到营业区安排防守","s_shutter","加固店门 · 约 2 分钟"]]},
+s_radio:{place:"星光便利店 · 收银台",title:"广播里的求救",text:["收音机里传来断断续续的通知：医院急诊部仍有人员被困，附近街区建议居民寻找坚固建筑避难。","广播突然混入一段求救声，随后只剩下杂音。"],choices:[["组织店内人员加固门窗","s_defend","准备应对冲击 · 约 3 分钟"],["从后门寻找安全路线","s_alley","确认撤离方案 · 约 2 分钟"]]},
+s_share:{place:"星光便利店 · 营业区",title:"有限的分享",text:["你把水和食物分给店里的人。紧张的气氛稍稍缓和，王阿姨开始主动帮你整理货架。","小宇问你：“如果外面还有人求救，我们还要开门吗？”你知道这个问题不会只出现一次。"],choices:[["继续守住便利店","s_defend","建立临时避难点 · 约 3 分钟"],["准备从后门撤离","s_alley","保留退路 · 约 2 分钟"]]},
+s_save:{place:"星光便利店 · 仓库",title:"把食物留下",text:["你把物资收好，决定暂时不分发。王阿姨赞同你的谨慎，小宇却显得有些失望。","门外的撞击声越来越密集。你必须决定是坚守，还是撤离。"],choices:[["加固玻璃门","s_defend","准备防守 · 约 3 分钟"],["从后门撤离","s_alley","离开店铺 · 约 2 分钟"]]},
+s_defend:{place:"星光便利店 · 营业区",title:"最后的防线",text:["你和王阿姨用货架抵住玻璃门。小宇负责把水和食物搬到仓库。便利店暂时成为一处简陋的避难点。","街道尽头出现了新的身影。你不知道这道门还能撑多久。"],choices:[["带大家从后门撤离","s_end","放弃店铺，带人离开 · 约 5 分钟"],["留在店里等待救援","s_wait","赌一次救援机会 · 约 4 分钟"]]},
+s_alley2:{place:"北城区 · 后巷",title:"巷口的身影",text:["巷口停着一辆撞坏的汽车。你看见一个熟悉的医院工作证掉在地上，远处有人影朝这边移动。","你可以继续探索，也可以带着线索回到店里。"],choices:[["捡起工作证，返回便利店","s_radio","获得医院线索 · 约 3 分钟"],["立刻返回，不再逗留","s_shutter","避免风险 · 约 2 分钟"]]},
+s_wait:{place:"星光便利店 · 营业区",title:"等待救援",text:["你们关掉灯，躲在仓库里。外面的撞击声持续了很久，终于慢慢远去。收音机里没有传来救援消息。","你们暂时活了下来，但便利店能否继续作为避难点，仍是未知数。"],choices:[["结束本段记录","ending","查看生存记录 · 不推进时间"]]},
+s_end:{place:"北城区 · 后巷",title:"离开星光便利店",text:["你带着愿意跟随你的人从后门离开。便利店的灯光逐渐被街角吞没。你不知道这次决定会让多少人活下来。","远处医院方向仍有求救信号。你们必须继续寻找安全的地方。"],choices:[["结束 DAY 1 便利店篇","ending","保存本章结果 · 不推进时间"]]}
+}
+};
+let audioCtx=null,master=null,ambienceNodes=[],soundOn=false;
+function selectRole(role){selectedRole=role;document.getElementById('role-doctor').classList.toggle('selected',role==='doctor');document.getElementById('role-store').classList.toggle('selected',role==='store');document.getElementById('role-desc').textContent=role==='doctor'?'你是林医生。医院的夜班还未结束，第一声尖叫从急诊大厅传来。':'你是苏念，星光便利店的早班店员。09:03，灾难从玻璃门外开始。'}
+function showRoles(){document.getElementById('intro').style.display='grid';selectRole(S.role)}
+function startGame(){S={...initial,role:selectedRole,time:selectedRole==='doctor'?510:543,scene:selectedRole==='doctor'?'d_start':'s_start',flags:{}};history=[];document.getElementById('intro').style.display='none';render()}
+function activeStory(){return stories[S.role]}
+function render(){document.getElementById('clock').textContent=clock();let data=[['生命值',S.hp,'#8aa58b'],['理智',S.sanity,'#c5a56b'],['感染',S.infect+'%','#b94a42'],['饥饿 / 口渴',S.hunger+' / '+S.water,'#c5a56b']];document.getElementById('stats').innerHTML=data.map(([n,v,c],i)=>`<div class="stat"><span>${n}</span><b>${v}</b><div class="meter"><i style="width:${i===3?Math.max(0,100-Math.max(S.hunger,S.water)):Math.max(0,100-(i===2?S.infect:100-v))}%;background:${c}"></i></div></div>`).join('');let sc=activeStory()[S.scene]||activeStory()[S.role==='doctor'?'d_start':'s_start'];document.getElementById('place').textContent=sc.place;document.getElementById('title').textContent=sc.title;document.getElementById('story').innerHTML=sc.text.map(x=>'<p>'+x+'</p>').join('');document.getElementById('choices').innerHTML=sc.choices.map((c,i)=>`<button class="choice" onclick="choose('${c[1]}')">${i+1}. ${c[0]}<em>${c[2]}</em></button>`).join('');document.getElementById('logs').innerHTML=history.slice(-6).reverse().map(x=>'<p>· '+x+'</p>').join('')||'<p>暂无记录。</p>'}
+function clock(){let h=Math.floor(S.time/60)%24,m=S.time%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
+function choose(next){if(next==='ending'){S.scene='ending';renderEnding();return}let old=activeStory()[S.scene],target=activeStory()[next];if(!target)return;let cost=Number((old.choices.find(c=>c[1]===next)?.[2].match(/约 (\\d+) 分钟/)||[])[1]||2);S.time+=cost;S.hunger=Math.min(100,S.hunger+Math.ceil(cost/5));S.water=Math.min(100,S.water+Math.ceil(cost/6));S.sanity=Math.max(0,S.sanity-(next==='d_patient'||next==='s_look'?4:1));if(next==='d_rescue')S.flags.childSaved=true;if(next==='s_open'||next==='s_check')S.flags.helpedStranger=true;if(next==='s_shutter')S.flags.shuttered=true;if(next==='d_pharmacy')S.flags.medicalSupplies=true;if(S.hunger>80)S.hp=Math.max(0,S.hp-3);if(S.water>85)S.hp=Math.max(0,S.hp-4);history.push(clock()+' · '+old.title+' → '+target.title);S.scene=next;render()}
+function renderEnding(){let role=S.role==='doctor'?'林医生 · 医院篇':'苏念 · 便利店篇';document.getElementById('place').textContent='DAY 1 · 阶段记录';document.getElementById('title').textContent='本段暂告一段落';document.getElementById('story').innerHTML=`<p><b>${role}</b></p><p>时间：${clock()}　生命：${S.hp}　理智：${S.sanity}　感染：${S.infect}%</p><p>${S.flags.childSaved?'你救下了病房里的孩子。':''}${S.flags.helpedStranger?'你选择帮助了门外的陌生人。':''}${S.flags.medicalSupplies?'你带走了医疗物资。':''}</p><p>这是一版持续开发中的可玩章节框架。后续会继续补齐已确定的完整剧情节点、NPC关系、物资和多结局。</p>`;document.getElementById('choices').innerHTML='<button class="choice" onclick="showRoles()">返回角色选择</button><button class="choice" onclick="restart()">重新开始本角色</button>'}
+function saveGame(){localStorage.setItem('zday1-save-v2',JSON.stringify({S,history}));alert('进度已保存到当前设备。')}
+function loadGame(){let raw=localStorage.getItem('zday1-save-v2');if(!raw){alert('没有找到本版本存档。');return}let d=JSON.parse(raw);S=d.S;history=d.history||[];document.getElementById('intro').style.display='none';render()}
+function restart(){selectedRole=S.role;startGame()}
+async function toggleSound(){try{if(!audioCtx){audioCtx=new(window.AudioContext||window.webkitAudioContext)();master=audioCtx.createGain();master.gain.value=.42;master.connect(audioCtx.destination)}await audioCtx.resume();if(soundOn){ambienceNodes.forEach(n=>{try{n.stop&&n.stop()}catch(e){}});ambienceNodes=[];soundOn=false;document.getElementById('soundBtn').textContent='♫ 开启环境音';return}
+const now=audioCtx.currentTime;let low=audioCtx.createOscillator(),lowGain=audioCtx.createGain();low.type='sine';low.frequency.value=54;lowGain.gain.value=.12;low.connect(lowGain);lowGain.connect(master);low.start();ambienceNodes.push(low);
+let mid=audioCtx.createOscillator(),midGain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();mid.type='triangle';mid.frequency.value=82;midGain.gain.value=.045;filter.type='lowpass';filter.frequency.value=180;mid.connect(filter);filter.connect(midGain);midGain.connect(master);mid.start();ambienceNodes.push(mid);
+let buffer=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate),arr=buffer.getChannelData(0);for(let i=0;i<arr.length;i++)arr[i]=(Math.random()*2-1)*.16;let noise=audioCtx.createBufferSource(),ng=audioCtx.createGain(),nf=audioCtx.createBiquadFilter();noise.buffer=buffer;noise.loop=true;nf.type='lowpass';nf.frequency.value=260;ng.gain.value=.17;noise.connect(nf);nf.connect(ng);ng.connect(master);noise.start();ambienceNodes.push(noise);
+soundOn=true;document.getElementById('soundBtn').textContent='♫ 关闭环境音';}catch(e){alert('当前浏览器无法启动音频，请检查媒体音量或浏览器声音权限。')}}
+render();
+</script>
+</body></html>
